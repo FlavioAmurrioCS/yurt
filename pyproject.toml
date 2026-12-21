@@ -1,0 +1,160 @@
+#:schema https://www.schemastore.org/pyproject.json
+
+[build-system]
+requires = ["uv_build>=0.13.10,<0.14.0"]
+build-backend = "uv_build"
+
+[project]
+name = "yurt"
+version = "0.0.1"
+description = "A Python command-line tool."
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+keywords = []
+authors = [{ name = "Flavio Amurrio", email = "25621374+FlavioAmurrioCS@users.noreply.github.com" }]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Programming Language :: Python",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Programming Language :: Python :: 3.14",
+  "Programming Language :: Python :: 3.15",
+  "Programming Language :: Python :: Implementation :: CPython",
+  "Programming Language :: Python :: Implementation :: PyPy",
+]
+dependencies = []
+
+[dependency-groups]
+dev = [
+  { include-group = "test" },
+  { include-group = "types" },
+  { include-group = "lint" },
+]
+test = [
+  "pytest",
+  "pytest-cov",
+]
+types = [
+  "ty>=1.5.0",
+  "pyrefly>=1.5.3",
+  { include-group = "test" },
+]
+lint = [
+  "pre-commit>=4.5.0",
+  "ruff>=0.17.8",
+]
+
+[project.urls]
+Documentation = "https://github.com/FlavioAmurrioCS/yurt#readme"
+Issues = "https://github.com/FlavioAmurrioCS/yurt/issues"
+Source = "https://github.com/FlavioAmurrioCS/yurt"
+
+[project.scripts]
+yurt = "yurt:main"
+
+################################################################################
+# region: hatch
+################################################################################
+[tool.hatch.envs.hatch-test]
+dependency-groups = [
+  "test",
+]
+
+[[tool.hatch.envs.hatch-test.matrix]]
+python = [
+  "3.15",
+  "3.14",
+  "3.13",
+  "3.12",
+  "3.11",
+]
+
+[tool.hatch.envs.types]
+dependency-groups = [
+  "types",
+]
+
+[tool.hatch.envs.types.scripts]
+check = "pyrefly check {args:src/yurt tests}"
+################################################################################
+# endregion: hatch
+################################################################################
+
+################################################################################
+# region: coverage
+################################################################################
+[tool.coverage.run]
+source_pkgs = ["yurt", "tests"]
+branch = true
+parallel = true
+omit = []
+
+[tool.coverage.paths]
+yurt = ["src/yurt", "*/yurt/src/yurt"]
+tests = ["tests", "*/yurt/tests"]
+
+[tool.coverage.report]
+exclude_lines = [
+  "no cov",
+  "if __name__ == .__main__.:",
+  "if TYPE_CHECKING:",
+]
+################################################################################
+# endregion: coverage
+################################################################################
+
+################################################################################
+# region: ruff
+################################################################################
+[tool.hatch.envs.hatch-static-analysis]
+config-path = "none"
+
+[tool.ruff.lint.isort]
+force-single-line = true
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = [
+  "ALL",
+]
+ignore = [
+  "COM812",  # missing-trailing-comma
+  "CPY001",  # missing-copyright
+  "D",  # pydocstyle
+  "ERA001",  # commented-out-code
+  "EXE003",  # shebang-missing-python
+  "ISC001",  # single-line-implicit-string-concatenation
+  "PTH",  # flake8-use-pathlib
+  "T20",  # flake8-print
+  "PLC0415",  # import-outside-top-level
+]
+
+[tool.ruff.format]
+docstring-code-format = true
+docstring-code-line-length = 100
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**/*.py" = [
+  "S101",
+]
+################################################################################
+# endregion: ruff
+################################################################################
+
+################################################################################
+# region: type-checkers
+################################################################################
+[tool.pyrefly]
+# https://pyrefly.org/en/docs/configuration/
+preset = "strict"
+
+[tool.ty.rules]
+# https://docs.astral.sh/ty/reference/configuration/
+all = "error"
+################################################################################
+# endregion: type-checkers
+################################################################################
