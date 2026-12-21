@@ -38,7 +38,8 @@ jobs:
           persist-credentials: false
       - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
         with:
-          install_args: changie uv
+          # uv version relocks, which needs the Python in .python-version.
+          install_args: changie uv python@3.11
           cache: false
       - id: changie
         uses: FlavioAmurrioCS/actions/changie@ad973f2ae0a04443e93c46531abc507f9ee3afd1 # v1.1.0
