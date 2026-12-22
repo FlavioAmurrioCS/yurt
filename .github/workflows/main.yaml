@@ -15,6 +15,10 @@ concurrency:
   cancel-in-progress: true
 jobs:
   lint:
+    # Waits for the test jobs, so their results go into the same comment, and
+    # still reports when they fail.
+    needs: test
+    if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -28,9 +32,14 @@ jobs:
       - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
       - run: vale sync
       - run: uv sync --frozen
-      - uses: FlavioAmurrioCS/actions/pre-commit@ad973f2ae0a04443e93c46531abc507f9ee3afd1 # v1.1.0
+      - uses: FlavioAmurrioCS/actions/pre-commit@67b4d7f7bdd47888ae605310c6f88bf4ff1104cf # v1.2.0
       - if: ${{ always() }}
-        uses: FlavioAmurrioCS/actions/sticky-comment@ad973f2ae0a04443e93c46531abc507f9ee3afd1 # v1.1.0
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: pr-report-*
+          path: ${{ runner.temp }}/pr-report
+      - if: ${{ always() }}
+        uses: FlavioAmurrioCS/actions/sticky-comment@67b4d7f7bdd47888ae605310c6f88bf4ff1104cf # v1.2.0
   test:
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -47,4 +56,22 @@ jobs:
       - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
         with:
           install_args: uv python@${{ matrix.python }}
-      - run: uv run pytest
+      - run: uv run pytest --junitxml="$RUNNER_TEMP/junit.xml"
+      # The lint job posts the comment: write the test section here and hand it
+      # over as an artifact. Only one version reports, because a section per
+      # version makes the comment too busy.
+      # TODO: report every version in one combined section once
+      # https://github.com/FlavioAmurrioCS/actions/issues/18 is implemented.
+      - if: ${{ !cancelled() && matrix.python == '3.14' }}
+        uses: FlavioAmurrioCS/actions/junit-report@67b4d7f7bdd47888ae605310c6f88bf4ff1104cf # v1.2.0
+        with:
+          files: ${{ runner.temp }}/junit.xml
+          id: tests
+          title: Tests (Python ${{ matrix.python }})
+      - if: ${{ !cancelled() && matrix.python == '3.14' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: pr-report-tests
+          path: ${{ runner.temp }}/pr-report
+          if-no-files-found: ignore
+          retention-days: 1
