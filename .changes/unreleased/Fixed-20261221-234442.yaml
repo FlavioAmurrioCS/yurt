@@ -1,4 +1,0 @@
----
-kind: Fixed
-body: Include a `py.typed` marker so type checkers use the type hints in `yurt`.
-time: 2026-12-21T23:44:42.840786-05:00
