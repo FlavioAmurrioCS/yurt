@@ -32,12 +32,18 @@ jobs:
       - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
       - run: vale sync
       - run: uv sync --frozen
-      - uses: FlavioAmurrioCS/actions/pre-commit@de651b4a31aaf841c9b748577984e63f55576fe6 # v1.3.0
+      - uses: FlavioAmurrioCS/actions/pre-commit@13bed3b60b426ed1e2d6848456708dbf6f9850eb # v1.4.0
       - if: ${{ always() }}
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          pattern: pr-report-*
-          path: ${{ runner.temp }}/pr-report
+          pattern: junit-*
+          path: ${{ runner.temp }}/junit
+      - if: ${{ always() }}
+        uses: FlavioAmurrioCS/actions/junit-report@13bed3b60b426ed1e2d6848456708dbf6f9850eb # v1.4.0
+        with:
+          files: ${{ runner.temp }}/junit/*/junit.xml
+          label: "{dir}"
+          title: Tests
       # Merges the coverage of every Python version, so a line or branch counts
       # as covered when any version runs it, and annotates once.
       - if: ${{ always() }}
@@ -46,14 +52,14 @@ jobs:
           pattern: coverage-*
           path: ${{ runner.temp }}/coverage
       - if: ${{ always() }}
-        uses: FlavioAmurrioCS/actions/coverage-report@de651b4a31aaf841c9b748577984e63f55576fe6 # v1.3.0
+        uses: FlavioAmurrioCS/actions/coverage-report@13bed3b60b426ed1e2d6848456708dbf6f9850eb # v1.4.0
         with:
           files: ${{ runner.temp }}/coverage/*/coverage.xml
           title: Coverage
           annotate: true
           min-diff-coverage: 80
       - if: ${{ always() }}
-        uses: FlavioAmurrioCS/actions/sticky-comment@de651b4a31aaf841c9b748577984e63f55576fe6 # v1.3.0
+        uses: FlavioAmurrioCS/actions/sticky-comment@13bed3b60b426ed1e2d6848456708dbf6f9850eb # v1.4.0
   test:
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -73,22 +79,11 @@ jobs:
       - run: >-
           uv run pytest --junitxml="$RUNNER_TEMP/junit.xml"
           --cov-report=term --cov-report=xml:"$RUNNER_TEMP/coverage.xml"
-      # The lint job posts the comment: write the test section here and hand it
-      # over as an artifact. Only one version reports, because a section per
-      # version makes the comment too busy.
-      # TODO: report every version in one combined section once
-      # https://github.com/FlavioAmurrioCS/actions/issues/18 is implemented.
-      - if: ${{ !cancelled() && matrix.python == '3.14' }}
-        uses: FlavioAmurrioCS/actions/junit-report@de651b4a31aaf841c9b748577984e63f55576fe6 # v1.3.0
-        with:
-          files: ${{ runner.temp }}/junit.xml
-          id: tests
-          title: Tests (Python ${{ matrix.python }})
-      - if: ${{ !cancelled() && matrix.python == '3.14' }}
+      - if: ${{ !cancelled() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: pr-report-tests
-          path: ${{ runner.temp }}/pr-report
+          name: junit-${{ matrix.python }}
+          path: ${{ runner.temp }}/junit.xml
           if-no-files-found: ignore
           retention-days: 1
       - if: ${{ !cancelled() }}
