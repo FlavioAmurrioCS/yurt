@@ -54,7 +54,7 @@ Issues = "https://github.com/FlavioAmurrioCS/yurt/issues"
 Source = "https://github.com/FlavioAmurrioCS/yurt"
 
 [project.scripts]
-yurt = "yurt:main"
+yurt = "yurt.__main__:main"
 
 ################################################################################
 # region: pytest

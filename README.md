@@ -1,5 +1,30 @@
 # yurt
 
+[![PyPI - Version](https://img.shields.io/pypi/v/yurt.svg)](https://pypi.org/project/yurt)
+[![PyPI - Python Version](https://img.shields.io/pypi/pyversions/yurt.svg)](https://pypi.org/project/yurt)
+
+A Python command-line tool.
+
+## Installation
+
+```sh
+uv tool install yurt
+# or
+pipx install yurt
+```
+
+## Usage
+
+```console
+$ yurt hello
+Hello, world!
+$ yurt hello Ana
+Hello, Ana!
+$ yurt --help
+```
+
+`python -m yurt` works the same way.
+
 ## Development
 
 `.config/mise/config.toml` pins the tools.
@@ -29,3 +54,7 @@ hand.
 - **To pick the version,** run the workflow by hand:
   `gh workflow run prepare-release.yaml -f version=minor`.
 - **Locally,** `mise run release [version]` does the same roll-up.
+
+## License
+
+`yurt` is distributed under the terms of the [MIT](LICENSE) license.
