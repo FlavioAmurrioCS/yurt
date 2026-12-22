@@ -49,6 +49,7 @@ lint = [
 
 [project.urls]
 Documentation = "https://github.com/FlavioAmurrioCS/yurt#readme"
+Changelog = "https://github.com/FlavioAmurrioCS/yurt/blob/main/CHANGELOG.md"
 Issues = "https://github.com/FlavioAmurrioCS/yurt/issues"
 Source = "https://github.com/FlavioAmurrioCS/yurt"
 
@@ -56,31 +57,16 @@ Source = "https://github.com/FlavioAmurrioCS/yurt"
 yurt = "yurt:main"
 
 ################################################################################
-# region: hatch
+# region: pytest
 ################################################################################
-[tool.hatch.envs.hatch-test]
-dependency-groups = [
-  "test",
-]
-
-[[tool.hatch.envs.hatch-test.matrix]]
-python = [
-  "3.15",
-  "3.14",
-  "3.13",
-  "3.12",
-  "3.11",
-]
-
-[tool.hatch.envs.types]
-dependency-groups = [
-  "types",
-]
-
-[tool.hatch.envs.types.scripts]
-check = "pyrefly check {args:src/yurt tests}"
+[tool.pytest]
+minversion = "9.0"
+testpaths = ["tests"]
+# strict: strict_config, strict_markers, strict_parametrization_ids, strict_xfail
+strict = true
+addopts = ["-ra", "--cov"]
 ################################################################################
-# endregion: hatch
+# endregion: pytest
 ################################################################################
 
 ################################################################################
@@ -90,6 +76,8 @@ check = "pyrefly check {args:src/yurt tests}"
 source_pkgs = ["yurt", "tests"]
 branch = true
 parallel = true
+# Measure the console scripts the tests run in a subprocess.
+patch = ["subprocess"]
 omit = []
 
 [tool.coverage.paths]
@@ -97,6 +85,7 @@ yurt = ["src/yurt", "*/yurt/src/yurt"]
 tests = ["tests", "*/yurt/tests"]
 
 [tool.coverage.report]
+show_missing = true
 exclude_lines = [
   "no cov",
   "if __name__ == .__main__.:",
@@ -109,9 +98,6 @@ exclude_lines = [
 ################################################################################
 # region: ruff
 ################################################################################
-[tool.hatch.envs.hatch-static-analysis]
-config-path = "none"
-
 [tool.ruff.lint.isort]
 force-single-line = true
 
@@ -140,7 +126,8 @@ docstring-code-line-length = 100
 
 [tool.ruff.lint.per-file-ignores]
 "tests/**/*.py" = [
-  "S101",
+  "PLR2004",  # magic-value-comparison
+  "S101",  # assert
 ]
 ################################################################################
 # endregion: ruff

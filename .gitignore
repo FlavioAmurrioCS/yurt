@@ -221,5 +221,9 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
-styles/
+# vale: synced styles are ignored; the project vocabulary is tracked
+styles/*
+!styles/config/
+styles/config/*
+!styles/config/vocabularies/
 requirements.txt
