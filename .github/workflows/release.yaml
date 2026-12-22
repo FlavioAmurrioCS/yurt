@@ -36,13 +36,13 @@ jobs:
           install_args: changie
           cache: false
       - id: latest
-        uses: FlavioAmurrioCS/actions/changie@67b4d7f7bdd47888ae605310c6f88bf4ff1104cf # v1.2.0
+        uses: FlavioAmurrioCS/actions/changie@de651b4a31aaf841c9b748577984e63f55576fe6 # v1.3.0
         with:
           command: latest
       # Does nothing when the version is already tagged.
       - id: release
         if: ${{ steps.latest.outputs.version != '' }}
-        uses: FlavioAmurrioCS/actions/release@67b4d7f7bdd47888ae605310c6f88bf4ff1104cf # v1.2.0
+        uses: FlavioAmurrioCS/actions/release@de651b4a31aaf841c9b748577984e63f55576fe6 # v1.3.0
         with:
           version: ${{ steps.latest.outputs.version }}
           notes-file: ${{ steps.latest.outputs.notes-file }}

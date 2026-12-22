@@ -28,18 +28,32 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-          fetch-depth: 0 # changelog-check compares the branch with origin/main
+          fetch-depth: 0 # changelog-check and coverage-report compare with origin/main
       - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
       - run: vale sync
       - run: uv sync --frozen
-      - uses: FlavioAmurrioCS/actions/pre-commit@67b4d7f7bdd47888ae605310c6f88bf4ff1104cf # v1.2.0
+      - uses: FlavioAmurrioCS/actions/pre-commit@de651b4a31aaf841c9b748577984e63f55576fe6 # v1.3.0
       - if: ${{ always() }}
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           pattern: pr-report-*
           path: ${{ runner.temp }}/pr-report
+      # Merges the coverage of every Python version, so a line or branch counts
+      # as covered when any version runs it, and annotates once.
       - if: ${{ always() }}
-        uses: FlavioAmurrioCS/actions/sticky-comment@67b4d7f7bdd47888ae605310c6f88bf4ff1104cf # v1.2.0
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: coverage-*
+          path: ${{ runner.temp }}/coverage
+      - if: ${{ always() }}
+        uses: FlavioAmurrioCS/actions/coverage-report@de651b4a31aaf841c9b748577984e63f55576fe6 # v1.3.0
+        with:
+          files: ${{ runner.temp }}/coverage/*/coverage.xml
+          title: Coverage
+          annotate: true
+          min-diff-coverage: 80
+      - if: ${{ always() }}
+        uses: FlavioAmurrioCS/actions/sticky-comment@de651b4a31aaf841c9b748577984e63f55576fe6 # v1.3.0
   test:
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -56,14 +70,16 @@ jobs:
       - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
         with:
           install_args: uv python@${{ matrix.python }}
-      - run: uv run pytest --junitxml="$RUNNER_TEMP/junit.xml"
+      - run: >-
+          uv run pytest --junitxml="$RUNNER_TEMP/junit.xml"
+          --cov-report=term --cov-report=xml:"$RUNNER_TEMP/coverage.xml"
       # The lint job posts the comment: write the test section here and hand it
       # over as an artifact. Only one version reports, because a section per
       # version makes the comment too busy.
       # TODO: report every version in one combined section once
       # https://github.com/FlavioAmurrioCS/actions/issues/18 is implemented.
       - if: ${{ !cancelled() && matrix.python == '3.14' }}
-        uses: FlavioAmurrioCS/actions/junit-report@67b4d7f7bdd47888ae605310c6f88bf4ff1104cf # v1.2.0
+        uses: FlavioAmurrioCS/actions/junit-report@de651b4a31aaf841c9b748577984e63f55576fe6 # v1.3.0
         with:
           files: ${{ runner.temp }}/junit.xml
           id: tests
@@ -73,5 +89,12 @@ jobs:
         with:
           name: pr-report-tests
           path: ${{ runner.temp }}/pr-report
+          if-no-files-found: ignore
+          retention-days: 1
+      - if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: coverage-${{ matrix.python }}
+          path: ${{ runner.temp }}/coverage.xml
           if-no-files-found: ignore
           retention-days: 1
