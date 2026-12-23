@@ -69,10 +69,34 @@ jobs:
           path: ${{ runner.temp }}/coverage.xml
           if-no-files-found: ignore
           retention-days: 1
+  package:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
+        with:
+          install_args: uv python
+      - run: uv build
+      - name: Run each distribution in a clean environment
+        run: |
+          want="yurt $(uv version --short)"
+          for dist in dist/*.whl dist/*.tar.gz; do
+            got=$(uvx --isolated --from "$dist" yurt --version)
+            echo "$dist: $got"
+            if [[ $got != "$want" ]]; then
+              echo "::error::$dist printed '$got', expected '$want'"
+              exit 1
+            fi
+          done
   report:
     # Waits for every other job, so their results go into one comment, and
     # still reports when they fail. Its last step is the check main requires.
-    needs: [lint, test]
+    needs: [lint, test, package]
     if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
