@@ -64,6 +64,19 @@ jobs:
           install_args: uv python
           cache: false
       - run: uv build
+      - name: Run each distribution in a clean environment
+        env:
+          VERSION: ${{ needs.release.outputs.version }}
+        run: |
+          want="yurt ${VERSION#v}"
+          for dist in dist/*.whl dist/*.tar.gz; do
+            got=$(uvx --isolated --from "$dist" yurt --version)
+            echo "$dist: $got"
+            if [[ $got != "$want" ]]; then
+              echo "::error::$dist printed '$got', expected '$want'"
+              exit 1
+            fi
+          done
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: python-package-distributions
