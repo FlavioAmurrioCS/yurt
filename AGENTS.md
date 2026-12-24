@@ -4,9 +4,9 @@ Instructions for AI coding agents working in this repository.
 
 ## About
 
-`yurt` is a Python command-line tool published to PyPI. It's also the
-reference setup for the owner's Python projects, so keep the tooling clean and
-consistent: other projects copy it.
+`yurt` is a Python command-line tool published to PyPI. Its
+tooling comes from the [copier-python](https://github.com/FlavioAmurrioCS/copier-python)
+template. `.copier-answers.yml` records the template version and the answers.
 
 ## Layout
 
@@ -14,12 +14,13 @@ consistent: other projects copy it.
   and also runs for `python -m yurt`.
 - `tests/`: pytest tests, named `*_test.py`.
 - `.config/`: tool configuration. `mise/config.toml` pins every tool and
-  defines the tasks, and `mise/mise.lock` locks them. The ryl, tombi and vale
-  configs are in `.config/` as well.
+  defines the tasks, `mise/conf.d/python.toml` lists the Python versions, and
+  `mise/mise.lock` locks them. The ryl, tombi and vale configs are in
+  `.config/` as well.
 - `.changes/`: changie entries. `unreleased/` holds the pending ones.
 - `styles/`: vale packages from `vale sync`, ignored by Git. Only the project
   vocabulary under `styles/config/vocabularies/Project/` is tracked.
-- `.github/workflows/`: `main.yaml` runs lint and tests,
+- `.github/workflows/`: `main.yaml` runs lint, tests and a package check,
   `prepare-release.yaml` opens the release PR, and `release.yaml` tags,
   publishes to PyPI and signs.
 
@@ -44,6 +45,13 @@ Each subcommand is a `NamedTuple` in `src/yurt/__main__.py` with an
 The fields match the argument names. Register it in `SUB_COMMANDS`, and add
 tests in `tests/main_test.py` that call `main([...])` directly and check
 `capsys`.
+
+## Template updates
+
+Renovate opens a PR when a newer template version is out. To update by
+hand, run `copier update`, then resolve any conflicts. Change tooling in the
+template when it applies to every project. Don't edit `.copier-answers.yml`
+by hand.
 
 ## Conventions
 
