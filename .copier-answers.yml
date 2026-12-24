@@ -1,0 +1,12 @@
+# Changes here will be overwritten by Copier. Run `copier update` instead of editing.
+_commit: v0.2.1
+_src_path: https://github.com/FlavioAmurrioCS/copier-python.git
+author_email: 25621374+FlavioAmurrioCS@users.noreply.github.com
+author_name: Flavio Amurrio
+copyright_year: '2026'
+description: A Python command-line tool.
+github_owner: FlavioAmurrioCS
+min_python: '3.11'
+module_name: yurt
+project_name: yurt
+project_type: cli
