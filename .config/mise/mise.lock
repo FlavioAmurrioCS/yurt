@@ -93,6 +93,7 @@ provenance = "github-attestations"
 version = "2026.12.24"
 backend = "pypi:system-hooks"
 specifiers = ["2026.12.24"]
+uv = { path = "locks/pypi-system-hooks/2026.12.24", digest = "sha256:fffcdb4c7c90be9aff80a566602df9aa64426c07b7b8f0551723f156c9daccf9" }
 
 [[tools.python]]
 version = "3.11.18"
