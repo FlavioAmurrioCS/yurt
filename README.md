@@ -1,5 +1,6 @@
 # yurt
 
+[![Tests](https://github.com/FlavioAmurrioCS/yurt/actions/workflows/main.yaml/badge.svg?branch=main)](https://github.com/FlavioAmurrioCS/yurt/actions/workflows/main.yaml?query=branch%3Amain)
 [![PyPI - Version](https://img.shields.io/pypi/v/yurt.svg)](https://pypi.org/project/yurt)
 [![PyPI - Python Version](https://img.shields.io/pypi/pyversions/yurt.svg)](https://pypi.org/project/yurt)
 
